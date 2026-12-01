@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatSpace - Email Verification</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #10131c;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+}
+
+.card {
+  background: #191e2b;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+  color: #8b83ff;
+  margin-bottom: 20px;
+}
+
+.icon {
+  font-size: 45px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  margin-bottom: 12px;
+}
+
+p {
+  color: #c5c7d2;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+button {
+  background: #7168e8;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 8px;
+  margin-top: 18px;
+  width: 100%;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5e55d0;
+}
+
+.small {
+  font-size: 12px;
+  color: #85899a;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="logo">ChatSpace</div>
+
+  <div class="icon" id="icon">✉️</div>
+
+  <h2 id="title">Verifying your email</h2>
+
+  <p id="message">
+    Please wait while we confirm your email address...
+  </p>
+
+  <button onclick="window.location.href='index.html'">
+    Return to ChatSpace
+  </button>
+
+  <p class="small">
+    ChatSpace · Connect with everyone.
+  </p>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+
+import {
+  getAuth,
+  applyActionCode
+} from
+"https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDmsFYJuy5Jdwr2OatP6Ou4T25C9EAyzYk",
+  authDomain: "chatspace-cd3b2.firebaseapp.com",
+  projectId: "chatspace-cd3b2",
+  appId: "1:939119801956:web:78417fe42bf08fd72a9171"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const params = new URLSearchParams(window.location.search);
+
+const mode = params.get("mode");
+const code = params.get("oobCode");
+
+const title = document.getElementById("title");
+const message = document.getElementById("message");
+const icon = document.getElementById("icon");
+
+if (mode === "verifyEmail" && code) {
+
+  applyActionCode(auth, code)
+    .then(() => {
+
+      icon.textContent = "✅";
+      title.textContent = "Email Verified!";
+      message.textContent =
+        "Your email has been successfully verified. You can now return to ChatSpace and log in.";
+
+    })
+    .catch((error) => {
+
+      icon.textContent = "⚠️";
+      title.textContent = "Verification Failed";
+
+      message.textContent =
+        "This verification link may have expired or already been used. Please request a new verification email.";
+
+      console.error("Verification error:", error);
+
+    });
+
+} else {
+
+  icon.textContent = "⚠️";
+  title.textContent = "Invalid Link";
+
+  message.textContent =
+    "This is not a valid email verification link. Please open the link sent to your email.";
+
+}
+
+</script>
+
+</body>
+</html>
